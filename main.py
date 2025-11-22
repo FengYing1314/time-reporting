@@ -6,7 +6,7 @@ import asyncio
 import datetime
 import os
 
-@register("time_reporting", "YourName", "整点报时插件", "1.0.0")
+@register("time_reporting", "FengYing1314", "整点报时插件", "1.0.0")
 class MyPlugin(Star):
     def __init__(self, context: Context, config: AstrBotConfig):
         super().__init__(context)
