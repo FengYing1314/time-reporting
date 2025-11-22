@@ -1,0 +1,14 @@
+{
+    "target_groups": {
+        "description": "开启报时的群组列表",
+        "type": "list",
+        "default": [],
+        "hint": "只有在此列表中的群组才会收到报时消息"
+    },
+    "interval": {
+        "description": "报时频率（小时）",
+        "type": "int",
+        "default": 3,
+        "hint": "每隔多少小时报时一次，例如 3 表示每 3 小时报时一次"
+    }
+}
