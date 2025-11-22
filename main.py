@@ -1,12 +1,16 @@
 from astrbot.api.event import filter, AstrMessageEvent, MessageEventResult, MessageChain
 from astrbot.api.star import Context, Star, register
+from astrbot.api.event import filter, AstrMessageEvent, MessageEventResult, MessageChain
+from astrbot.api.star import Context, Star, register
 from astrbot.api import logger, AstrBotConfig
 from astrbot.api.event.filter import PlatformAdapterType
 import asyncio
 import datetime
 import os
 
-@register("time_reporting", "FengYing1314", "整点报时插件", "1.0.0")
+import astrbot.api.message_components as Comp
+
+@register("astrbot_plugin_time_reporting", "FengYing1314", "整点报时插件", "1.1.0")
 class MyPlugin(Star):
     def __init__(self, context: Context, config: AstrBotConfig):
         super().__init__(context)
@@ -61,7 +65,7 @@ class MyPlugin(Star):
         if image_index == 0:
             image_index = 12
             
-        image_path = os.path.abspath(os.path.join(os.path.dirname(__file__), f"pic/{image_index}.gif"))
+        image_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "pic", f"{image_index}.gif"))
         
         if not os.path.exists(image_path):
             logger.error(f"Time reporting image not found: {image_path}")
@@ -72,7 +76,11 @@ class MyPlugin(Star):
         for umo_str in target_groups:
             try:
                 # Construct message chain
-                chain = MessageChain().message(f"现在是 {hour} 点整！").file_image(image_path)
+                chain = MessageChain()
+                chain.chain = [
+                    Comp.Plain(f"现在是 {hour} 点整！"),
+                    Comp.Image.fromFileSystem(image_path)
+                ]
                 
                 # Use context.send_message with the stored unified_msg_origin string
                 await self.context.send_message(umo_str, chain)
@@ -149,11 +157,16 @@ class MyPlugin(Star):
             image_index = test_hour % 12
             if image_index == 0: image_index = 12
             
-            image_path = os.path.abspath(os.path.join(os.path.dirname(__file__), f"pic/{image_index}.gif"))
+            image_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "pic", f"{image_index}.gif"))
+            logger.info(f"Testing time report. Hour: {test_hour}, Image: {image_path}")
             
             if not os.path.exists(image_path):
+                logger.error(f"Image not found: {image_path}")
                 yield event.plain_result(f"图片不存在: {image_path}")
                 return
                 
-            chain = MessageChain().message(f"测试报时 ({test_hour}点): ").file_image(image_path)
+            chain = [
+                Comp.Plain(f"测试报时 ({test_hour}点): "),
+                Comp.Image.fromFileSystem(image_path)
+            ]
             yield event.chain_result(chain)
